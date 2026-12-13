@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import {
   ArrowDown,
   ArrowRight,
@@ -13,11 +12,9 @@ import {
   Code2,
   GitBranch,
   Layers3,
-  Compass,
   ShieldCheck,
   Menu,
   Network,
-  Play,
   Route,
   X,
 } from "lucide-react";
@@ -387,139 +384,43 @@ export function Landing() {
 
         <section className="landing-hero" aria-labelledby="hero-title">
           <div className="hero-intro">
-            <div className="hero-copy-stack">
-              <div className="hero-announcement">
-                <span className="status-orb" /> A new perspective on your
-                codebase <ArrowRight size={13} />
-              </div>
-              <h1 id="hero-title">
-                Complex code.
-                <br />
-                Made clear.
-              </h1>
-              <p>
-                Your codebase has a bigger picture. See the architecture, follow
-                the flow,
-                <br className="desktop-break" /> and understand how it all fits
-                together.
-              </p>
-              <div className="hero-actions">
-                <Link className="landing-button button-primary" href="/explore">
-                  Explore the demo <ArrowRight size={17} />
-                </Link>
-                <a className="landing-button button-glass" href="#inside">
-                  <Play size={13} /> See how it works
-                </a>
-              </div>
-              <div className="hero-reassurance">
-                <span>
-                  <Check size={13} /> No setup
-                </span>
-                <span>
-                  <Check size={13} /> No account needed
-                </span>
-                <span>Just a little curiosity.</span>
-              </div>
+            <h1 id="hero-title">
+              See how your
+              <br />
+              code connects.
+            </h1>
+            <p>
+              Map the architecture, follow a user flow, and open the source behind it.
+            </p>
+            <div className="hero-actions">
+              <Link className="landing-button button-primary" href="/explore">
+                Open workspace <ArrowUpRight size={17} />
+              </Link>
+              <a className="landing-button button-glass" href="#inside">
+                See the walkthrough <ArrowDown size={16} />
+              </a>
             </div>
-            <div className="hero-artwork" aria-hidden="true">
-              <Image
-                src="/images/meridian-glass-orbit-lossless.webp"
-                alt=""
-                fill
-                preload
-                unoptimized
-              />
-            </div>
+            <p className="hero-reassurance">
+              <Check size={15} /> Try the demo without an account
+            </p>
           </div>
 
-          <div className="atlas-window">
-            <div className="atlas-window-bar">
-              <div className="window-project">
-                <MeridianMark size={19} />
-                <span>Acme Commerce</span>
-                <ChevronRight size={13} />
-                <span className="window-project-muted">Workspace</span>
-              </div>
-              <nav aria-label="Workspace previews" className="window-views">
-                <a href="#live-atlas" className="is-active">
-                  <Network size={14} /> Atlas
-                </a>
-                <Link href="/explore#map">
-                  <Layers3 size={14} /> Map
-                </Link>
-                <Link href="/flows">
-                  <Route size={14} /> User flows
-                </Link>
-              </nav>
-              <span className="window-live">
-                <i /> Interactive demo
-              </span>
-            </div>
-            <div className="atlas-window-body" id="live-atlas">
-              <aside className="atlas-sidebar">
-                <span className="sidebar-label">Your codebase, in context</span>
-                <h2>Every connection.</h2>
-                <p>
-                  Explore the relationships between modules, components, and
-                  source files.
-                </p>
-                <div className="atlas-sidebar-facts">
-                  <span>
-                    <Network size={15} /> 7 connected modules
-                  </span>
-                  <span>
-                    <Code2 size={15} /> Traceable source files
-                  </span>
-                  <span>
-                    <Compass size={15} /> One bigger picture
-                  </span>
-                </div>
-                <div className="atlas-sidebar-bottom">
-                  <span className="sidebar-gesture">
-                    <span className="gesture-orbit" /> Made to be explored.
-                  </span>
-                  <p>
-                    Drag to orbit. Select a node.
-                    <br />
-                    See where it takes you.
-                  </p>
-                  <Link href="/explore#atlas">
-                    Enter the Atlas <ArrowUpRight size={15} />
-                  </Link>
-                </div>
-              </aside>
-              <div className="hero-atlas">
-                <CodeAtlas selected={selected} onSelect={setSelected} />
-              </div>
-            </div>
-          </div>
-          <div className="atlas-under-caption">
-            <span>
-              <span className="status-orb" /> A living map. An illustrative
-              codebase.
-            </span>
-            <a href="#perspective">
-              Discover the bigger picture <ArrowDown size={14} />
-            </a>
+          <div className="hero-atlas" id="live-atlas">
+            <CodeAtlas selected={selected} onSelect={setSelected} />
           </div>
         </section>
-        <div className="hero-proofline">
-          <p>One codebase. Every perspective.</p>
-          <div>
-            <span>
-              <Network size={17} /> Architecture
-            </span>
-            <span>
-              <Route size={17} /> Workflows
-            </span>
-            <span>
-              <GitBranch size={17} /> Dependencies
-            </span>
-            <span>
-              <Code2 size={17} /> Source code
-            </span>
-          </div>
-        </div>
+
+        <nav className="hero-views" aria-label="Workspace views">
+          <Link href="/explore#map">
+            <Layers3 size={18} /> Architecture map <ArrowUpRight size={14} />
+          </Link>
+          <Link href="/flows">
+            <Route size={18} /> User flows <ArrowUpRight size={14} />
+          </Link>
+          <Link href="/explore#atlas?mode=dependencies">
+            <GitBranch size={18} /> Dependencies <ArrowUpRight size={14} />
+          </Link>
+        </nav>
       </div>
 
       <section
@@ -575,7 +476,6 @@ export function Landing() {
       >
         <div className="inside-heading">
           <div>
-            <span className="section-label-text">Clarity, at every level.</span>
             <h2 id="inside-title">Meet your codebase.</h2>
           </div>
           <p>
@@ -597,7 +497,6 @@ export function Landing() {
 
       <section className="context-section" aria-labelledby="context-title">
         <div className="context-title">
-          <span className="section-label-text">Follow your curiosity.</span>
           <h2 id="context-title">
             Every layer.
             <br />
@@ -704,7 +603,6 @@ export function Landing() {
         aria-labelledby="questions-title"
       >
         <div className="questions-heading">
-          <span className="section-label-text">Before you dive in.</span>
           <h2 id="questions-title">A little clarity.</h2>
           <p>A working demo, with clear boundaries.</p>
           <ShieldCheck size={26} />
@@ -723,34 +621,19 @@ export function Landing() {
       </section>
 
       <footer className="landing-footer">
-        <div className="footer-artwork" aria-hidden="true">
-          <Image
-            src="/images/meridian-obsidian-horizon-lossless.webp"
-            alt=""
-            fill
-            unoptimized
-          />
-        </div>
         <div className="footer-cta">
           <div className="footer-symbol">
             <MeridianMark size={33} />
           </div>
           <h2>
-            Your next aha
-            <br />
-            starts here.
+            Explore Acme Commerce
           </h2>
           <p>
-            Find your bearings. Follow a connection.
-            <br />
-            Make the unfamiliar feel familiar.
+            Start with a module, a user flow, or a source file.
           </p>
           <Link className="landing-button button-primary" href="/explore">
             Explore the demo <ArrowRight size={17} />
           </Link>
-          <span className="footer-note">
-            No setup. No account. Just explore.
-          </span>
         </div>
         <div className="footer-bottom">
           <Link className="landing-brand" href="/" aria-label="Meridian home">
