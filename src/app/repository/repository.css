@@ -1,0 +1,73 @@
+.repository {
+  --accent: #c5b5ff;
+  height: 100dvh;
+  overflow: auto;
+  background: #090a13;
+  color: #f0effa;
+  padding: 20px clamp(16px, 4vw, 72px);
+  overflow-wrap: anywhere;
+}
+.repository header, .repo-title, .repo-source, .repository a, .repo-workspace button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.repository header, .repo-source { justify-content: space-between; }
+.repository header { border-bottom: 1px solid #29293d; padding-bottom: 16px; }
+.repository header a { font-size: 22px; letter-spacing: -.05em; }
+.repository .repo-form { width: min(100%, 480px); }
+.repo-title { margin: 22px 0 6px; flex-wrap: wrap; gap: 5px 20px; }
+.repo-title h1 { font-size: 24px; letter-spacing: -.04em; font-weight: 550; }
+.repository p, .repo-title span { color: #b0acc2; }
+.repository .repo-message { margin: 12vh auto; text-align: center; font-size: 17px; }
+.repo-workspace {
+  display: grid;
+  grid-template-columns: minmax(220px, 24%) minmax(0, 1fr);
+  gap: 18px;
+  margin-top: 20px;
+  height: max(540px, calc(100dvh - 220px));
+}
+.repo-workspace aside, .repo-workspace section {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: #101220;
+  border: 1px solid #28293d;
+  border-radius: 14px;
+  padding: 14px;
+}
+.repo-workspace input { padding: 12px; border: 1px solid #434258; border-radius: 8px; margin-bottom: 10px; }
+.repo-workspace input:focus { border-color: var(--accent); }
+.repo-workspace aside div, .repo-map div, .repo-workspace pre { overflow: auto; }
+.repo-workspace button {
+  font: 12px/1.6 var(--font-mono);
+  text-align: left;
+  border-radius: 6px;
+  padding: 8px;
+  width: 100%;
+  color: #cfcee4;
+}
+.repo-workspace button:hover, .repo-workspace button[aria-pressed=true] { background: #302a4a; color: white; }
+.repo-workspace svg { flex: none; color: var(--accent); }
+.repo-map {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 4px;
+  background: radial-gradient(ellipse at center, #211d37, transparent 70%);
+}
+.repo-map div { max-height: 23vh; }
+.repo-map strong { padding: 14px; border-radius: 10px; background: #d3c7ff; color: #151125; text-align: center; }
+.repo-map h3, .repo-map p { margin: 6px 8px; }
+.repo-map h3, .repo-source a { color: var(--accent); }
+.repo-source { padding: 14px 6px; border-top: 1px solid #29293d; }
+.repo-workspace pre { background: #090b15; padding: 16px; font: 13px/1.7 var(--font-mono); flex: 1; border-radius: 8px; tab-size: 2; }
+@media (max-width: 820px) {
+  .repository header { flex-direction: column; align-items: start; }
+  .repo-workspace { grid-template-columns: 100%; height: auto; }
+  .repo-workspace aside { max-height: 220px; }
+  .repo-map { grid-template-columns: 100%; gap: 4px; }
+  .repo-map > svg { justify-self: center; transform: rotate(90deg); }
+  .repo-workspace pre { flex: none; max-height: 65vh; }
+}

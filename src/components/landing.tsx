@@ -6,7 +6,7 @@ import {
   ArrowDown,
   ArrowRight,
   ArrowUpRight,
-  Check,
+
   ChevronLeft,
   ChevronRight,
   Code2,
@@ -27,6 +27,7 @@ import {
 } from "@/data/application";
 import { workflows } from "@/data/workflows";
 import { MeridianMark, componentIcons } from "./icons";
+import { RepositoryForm } from "./repository-form";
 import { CodeAtlas } from "./code-atlas";
 
 const checkout = workflows.find((w) => w.id === "checkout")!;
@@ -48,7 +49,7 @@ const faqs = [
   {
     question: "Can I connect my own repository?",
     answer:
-      "This version is a local, frontend-only prototype using an example codebase. Repository import and automated analysis are not available yet. You can explore every demo view without an account or API key.",
+      "Paste a public GitHub repository URL to browse files and trace local JavaScript and TypeScript imports. No API key is needed. The Atlas and guided workflows use the Acme Commerce demo.",
   },
   {
     question: "Does the Dependencies view predict what will break?",
@@ -369,7 +370,7 @@ export function Landing() {
             </a>
           </nav>
           <Link className="landing-header-cta" href="/explore">
-            Open workspace <ArrowUpRight size={15} />
+            Open demo <ArrowUpRight size={15} />
           </Link>
           <button
             className="landing-menu"
@@ -390,18 +391,11 @@ export function Landing() {
               code connects.
             </h1>
             <p>
-              Map the architecture, follow a user flow, and open the source behind it.
+              Paste a public GitHub link to browse source files and trace JavaScript and TypeScript imports.
             </p>
-            <div className="hero-actions">
-              <Link className="landing-button button-primary" href="/explore">
-                Open workspace <ArrowUpRight size={17} />
-              </Link>
-              <a className="landing-button button-glass" href="#inside">
-                See the walkthrough <ArrowDown size={16} />
-              </a>
-            </div>
+            <RepositoryForm />
             <p className="hero-reassurance">
-              <Check size={15} /> Try the demo without an account
+              No API key needed · <Link href="/explore">Explore the demo ↗</Link>
             </p>
           </div>
 

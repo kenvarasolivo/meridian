@@ -1391,6 +1391,22 @@
   line-height: 1.65;
 }
 
+.repo-form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 5px 5px 14px;
+  border: 1px solid #49445f;
+  background: #141523;
+  border-radius: 12px;
+  color: #d3c7ff;
+}
+.repo-form:focus-within { border-color: #cabaff; }
+.repo-form input { flex: 1; min-width: 0; font-size: 15px; color: white; }
+.repo-form button { padding: 10px 14px; gap: 8px; font-size: 14px; }
+.hero-intro { min-width: 0; }
+.hero-intro .repo-form { margin-top: 26px; }
+.hero-reassurance a { color: #d3c7ff; }
 .hero-actions {
   display: flex;
   flex-wrap: wrap;

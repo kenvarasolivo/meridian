@@ -2,7 +2,7 @@
 
 **Complex code. Made clear.**
 
-A local, frontend-only codebase explorer built with Next.js App Router, TypeScript, Tailwind CSS, React Flow, Lucide, and Framer Motion. No accounts, credentials, external APIs, or backend setup are required. Fonts are bundled locally.
+Meridian explores public GitHub repositories with Next.js and TypeScript. No GitHub token, AI service, or database is required. The Acme Commerce demo works offline.
 
 ## Run
 
@@ -21,7 +21,17 @@ npm test
 npm run build
 ```
 
-## Try it
+## Explore a repository
+
+Paste a public repository URL such as `https://github.com/expressjs/express` on the homepage and press Enter. Search for `lib/express.js` and select a file under **Imports** or **Imported by** to follow a connection. The GitHub link opens the original file.
+
+The Next.js server downloads a ZIP of the default branch from GitHub into memory. It never runs project code or installs project dependencies. Reloading the page fetches a fresh snapshot. Only use public repository links without credentials because the URL appears in browser history.
+
+- Downloads are limited to 25 MiB, 25 seconds and 10,000 archive entries.
+- The file list skips node_modules, .next, build, dist and coverage directories. Previews and analysis share a 4 MiB budget in archive order, with up to 128 KiB per file. Binary files and some generated assets are skipped.
+- The TypeScript scanner detects local JS and TS imports, re-exports and literal require calls. Resolution checks relative paths and assumes `@/` points to src or the project root. Custom aliases, workspace packages and computed paths can produce incomplete results.
+
+## Try the demo
 
 - Open **User flows** in the sidebar (or `/flows`) for customer journey diagrams. Select a step, then **See on the map** to open its matching step in the architecture walkthrough.
 
@@ -65,7 +75,7 @@ The Dependencies view is a simulation over the example dependency model. It iden
 
 Acme Commerce is a fictional Next.js storefront using Auth.js, Prisma/PostgreSQL, Stripe, Inngest, and Resend. All source files are illustrative strings, never executed. The example has seven top-level components and five domain entities. Every drill-down displays at most four components. No analysis of the local workspace occurs.
 
-There is no repository upload, GitHub integration, authentication, AI call, checkout integration, or persistent database. This prototype is a model for exploration; replacing the example analyzer should preserve the typed data contracts while supplying real graph, file, and workflow data.
+The 3D Atlas, domain diagram and guided workflows use the fictional demo data. Imported projects have a separate file and dependency browser at `/repository`.
 
 ## Visual design
 
