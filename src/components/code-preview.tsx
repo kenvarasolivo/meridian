@@ -28,13 +28,13 @@ export function CodePreview({
   file,
   limit,
 }: {
-  file: SourceFile;
+  file: Pick<SourceFile, "code" | "path">;
   limit?: number;
 }) {
   const lines = file.code.split("\n");
   return (
     <div className="code-preview">
-      <pre aria-label={`Example source code from ${file.path}`}>
+      <pre aria-label={`Source code from ${file.path}`}>
         <code>
           {lines.slice(0, limit ?? lines.length).map((line, i) => (
             <span className="code-line" key={i}>

@@ -24,6 +24,7 @@ export function folderOf(path: string) {
 export function repositoryGraph(files: RepoFile[]) {
   const groups = new Map<string, RepoFile[]>();
   const byPath = new Map(files.map((file) => [file.path, file]));
+  const incoming = new Map(files.map((file) => [file.path, [] as RepoFile[]]));
   const degrees = new Map(
     files.map((file) => [file.path, file.imports.length]),
   );
@@ -31,8 +32,10 @@ export function repositoryGraph(files: RepoFile[]) {
     const folder = folderOf(file.path);
     if (!groups.has(folder)) groups.set(folder, []);
     groups.get(folder)!.push(file);
-    for (const path of file.imports)
+    for (const path of file.imports) {
+      incoming.get(path)?.push(file);
       degrees.set(path, (degrees.get(path) ?? 0) + 1);
+    }
   }
   const ranked = [...files].sort(
     (a, b) => degrees.get(b.path)! - degrees.get(a.path)!,
@@ -43,7 +46,29 @@ export function repositoryGraph(files: RepoFile[]) {
       palette[index % palette.length],
     ]),
   );
-  return { groups, byPath, ranked, colors, degrees };
+
+  const production = ranked.filter(
+    (file) =>
+      file.imports.length &&
+      !/(^|\/)(tests?(-d)?|examples?|__tests__|fixtures?|specs?)\/|\.(spec|test)\./i.test(
+        file.path,
+      ),
+  );
+  const entry = (file: RepoFile) =>
+    /(^|\/)(main|index|app|page|server)\.[cm]?[jt]sx?$/i.test(file.path);
+  const productionSet = new Set(production);
+  const roots = production.filter(
+    (file) =>
+      !incoming.get(file.path)!.some((importer) => productionSet.has(importer)),
+  );
+  const start =
+    roots.find(entry) ??
+    production.find(entry) ??
+    roots[0] ??
+    production[0] ??
+    ranked.find((file) => file.imports.length) ??
+    ranked[0];
+  return { groups, byPath, ranked, colors, degrees, incoming, start };
 }
 
 export type RepositoryGraph = ReturnType<typeof repositoryGraph>;
@@ -149,4 +174,50 @@ export function architecture(
     total: overview ? graph.groups.size : pool.length,
     overview,
   };
+}
+
+export function neighborhood(
+  graph: RepositoryGraph,
+  file: RepoFile,
+  limit = 5,
+) {
+  const center = fileId(file.path);
+  const incoming = graph.incoming
+    .get(file.path)!
+    .map((f) => f.path)
+    .filter((path) => path !== file.path);
+  const outgoing = file.imports.filter((path) => path !== file.path);
+  const left = incoming.slice(0, limit);
+  const right = outgoing.filter((path) => !left.includes(path)).slice(0, limit);
+  const ids = [...left, file.path, ...right].map(fileId);
+  const edges = [
+    ...incoming
+      .filter((path) => ids.includes(fileId(path)))
+      .map((path) => ({ source: fileId(path), target: center, count: 1 })),
+    ...outgoing
+      .filter((path) => ids.includes(fileId(path)))
+      .map((path) => ({ source: center, target: fileId(path), count: 1 })),
+  ];
+  return {
+    ids,
+    edges,
+    total: new Set([...incoming, file.path, ...outgoing]).size,
+    overview: false,
+    left: left.length,
+  };
+}
+
+export function importPath(graph: RepositoryGraph, start: RepoFile) {
+  const steps = [start];
+  const seen = new Set([start.path]);
+  while (steps.length < 8) {
+    const next = steps[steps.length - 1].imports
+      .filter((path) => !seen.has(path))
+      .map((path) => graph.byPath.get(path)!)
+      .sort((a, b) => b.imports.length - a.imports.length)[0];
+    if (!next) break;
+    seen.add(next.path);
+    steps.push(next);
+  }
+  return steps;
 }

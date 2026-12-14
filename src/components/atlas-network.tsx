@@ -22,6 +22,7 @@ type Props = {
   interactiveWheel?: boolean;
   autoRotate?: boolean;
   showAllLinks?: boolean;
+  radialGuides?: boolean;
   onSelect: (node: AtlasPoint | null) => void;
   onUnavailable?: () => void;
 };
@@ -139,18 +140,20 @@ export function AtlasNetwork({ ref, ...props }: Props) {
         nodeMotion.set(node.id, { focus: approach(previous.focus, target.focus), hover: approach(previous.hover, target.hover), selected: approach(previous.selected, target.selected) });
       }
       // Radial guides preserve the hollow ball's structure independently of dependencies.
-      const center = project([0, 0, 0]);
-      for (const point of projected) {
-        if (!shown(point.node)) continue;
-        const focus = nodeMotion.get(point.node.id)!.focus;
-        const depth = Math.max(0, Math.min(1, (point.z + 220) / 440));
-        ctx.strokeStyle = point.node.color;
-        ctx.globalAlpha = 0.045 + focus * (0.075 + depth * 0.2);
-        ctx.lineWidth = point.node.kind === "module" ? 0.9 : 0.65;
-        ctx.beginPath();
-        ctx.moveTo(point.x, point.y);
-        ctx.lineTo(center.x, center.y);
-        ctx.stroke();
+      if (options.current.radialGuides !== false) {
+        const center = project([0, 0, 0]);
+        for (const point of projected) {
+          if (!shown(point.node)) continue;
+          const focus = nodeMotion.get(point.node.id)!.focus;
+          const depth = Math.max(0, Math.min(1, (point.z + 220) / 440));
+          ctx.strokeStyle = point.node.color;
+          ctx.globalAlpha = 0.045 + focus * (0.075 + depth * 0.2);
+          ctx.lineWidth = point.node.kind === "module" ? 0.9 : 0.65;
+          ctx.beginPath();
+          ctx.moveTo(point.x, point.y);
+          ctx.lineTo(center.x, center.y);
+          ctx.stroke();
+        }
       }
       ctx.globalAlpha = 1;
       // Edges first, so even the smallest file points always sit above their links.

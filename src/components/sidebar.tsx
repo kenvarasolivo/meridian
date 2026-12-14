@@ -48,6 +48,125 @@ export function Sidebar(props: Props) {
         .slice(0, 10)
     : rootComponents;
   return (
+    <SidebarFrame {...props} branch={project.branch}>
+      <div className="project-switcher-wrap">
+        <button
+          className="project-switcher"
+          onClick={() => setProjectOpen(!projectOpen)}
+          aria-expanded={projectOpen}
+          title={project.name}
+        >
+          <span className="project-avatar">
+            <ShoppingMark />
+          </span>
+          <span className="project-switcher-text">
+            <strong>{project.name}</strong>
+            <span>
+              <i className="status-dot" />
+              Demo
+            </span>
+          </span>
+          <ChevronDown size={14} className="project-chevron" />
+        </button>
+        {projectOpen && (
+          <div className="project-popover">
+            <div className="popover-label">Your workspace</div>
+            <button onClick={() => setProjectOpen(false)}>
+              <span className="project-avatar">
+                <ShoppingMark />
+              </span>
+              <span>
+                {project.name}
+                <small>Interactive example</small>
+              </span>
+              <Check size={15} />
+            </button>
+          </div>
+        )}
+      </div>
+      <nav className="primary-nav" aria-label="Main navigation">
+        {(Object.keys(navigationIcons) as NavigationItem[]).map((item) => {
+          const Icon = navigationIcons[item];
+          if (item === "Workflows")
+            return (
+              <Link
+                key={item}
+                href="/flows"
+                title={props.collapsed ? "User flows" : undefined}
+                className={`nav-item ${props.navigation === item ? "active" : ""}`}
+                aria-current={props.navigation === item ? "page" : undefined}
+                onClick={props.onCloseMobile}
+              >
+                <Icon size={18} strokeWidth={1.7} />
+                <span>User flows</span>
+              </Link>
+            );
+          return (
+            <button
+              title={props.collapsed ? item : undefined}
+              className={`nav-item ${props.navigation === item ? "active" : ""}`}
+              key={item}
+              onClick={() => {
+                props.onNavigate(item);
+                props.onCloseMobile();
+              }}
+            >
+              <Icon size={18} strokeWidth={1.7} />
+              <span>{item}</span>
+              {item === "Explore" && <kbd>G</kbd>}
+            </button>
+          );
+        })}
+      </nav>
+      <div className="sidebar-components">
+        <div className="sidebar-section-title">
+          <span>Components</span>
+          <span>{rootComponents.length}</span>
+        </div>
+        <label className="component-filter">
+          <Search size={14} />
+          <input
+            aria-label="Filter components"
+            placeholder="Filter components"
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+          />
+        </label>
+        <div className="component-list">
+          {list.map((c) => {
+            const Icon = componentIcons[c.kind];
+            return (
+              <button
+                className={`component-list-item ${props.selectedId === c.id ? "selected" : ""}`}
+                key={c.id}
+                onClick={() => {
+                  props.onSelect(c.id);
+                  props.onCloseMobile();
+                }}
+                title={c.description}
+              >
+                <Icon size={15} style={{ color: kindMeta[c.kind].color }} />
+                <span>{c.name}</span>
+                <ChevronRight size={12} />
+              </button>
+            );
+          })}
+          {list.length === 0 && (
+            <p className="no-components">No components found.</p>
+          )}
+        </div>
+      </div>
+    </SidebarFrame>
+  );
+}
+
+export function SidebarFrame(
+  props: Pick<
+    Props,
+    "collapsed" | "mobileOpen" | "onCloseMobile" | "onToggle" | "onHelp"
+  > & { branch: string; children: React.ReactNode },
+) {
+  return (
     <>
       {props.mobileOpen && (
         <button
@@ -74,107 +193,7 @@ export function Sidebar(props: Props) {
             <X size={17} />
           </button>
         </div>
-        <div className="project-switcher-wrap">
-          <button
-            className="project-switcher"
-            onClick={() => setProjectOpen(!projectOpen)}
-            aria-expanded={projectOpen}
-            title={project.name}
-          >
-            <span className="project-avatar">
-              <ShoppingMark />
-            </span>
-            <span className="project-switcher-text">
-              <strong>{project.name}</strong>
-              <span>
-                <i className="status-dot" />
-                Demo
-              </span>
-            </span>
-            <ChevronDown size={14} className="project-chevron" />
-          </button>
-          {projectOpen && (
-            <div className="project-popover">
-              <div className="popover-label">Your workspace</div>
-              <button onClick={() => setProjectOpen(false)}>
-                <span className="project-avatar">
-                  <ShoppingMark />
-                </span>
-                <span>
-                  {project.name}
-                  <small>Interactive example</small>
-                </span>
-                <Check size={15} />
-              </button>
-            </div>
-          )}
-        </div>
-        <nav className="primary-nav" aria-label="Main navigation">
-          {(Object.keys(navigationIcons) as NavigationItem[]).map((item) => {
-            const Icon = navigationIcons[item];
-            if (item === "Workflows") return (
-              <Link key={item} href="/flows" title={props.collapsed ? "User flows" : undefined}
-                className={`nav-item ${props.navigation === item ? "active" : ""}`}
-                aria-current={props.navigation === item ? "page" : undefined}
-                onClick={props.onCloseMobile}>
-                <Icon size={18} strokeWidth={1.7} /><span>User flows</span>
-              </Link>
-            );
-            return (
-              <button
-                title={props.collapsed ? item : undefined}
-                className={`nav-item ${props.navigation === item ? "active" : ""}`}
-                key={item}
-                onClick={() => {
-                  props.onNavigate(item);
-                  props.onCloseMobile();
-                }}
-              >
-                <Icon size={18} strokeWidth={1.7} />
-                <span>{item}</span>
-                {item === "Explore" && <kbd>G</kbd>}
-              </button>
-            );
-          })}
-        </nav>
-        <div className="sidebar-components">
-          <div className="sidebar-section-title">
-            <span>Components</span>
-            <span>{rootComponents.length}</span>
-          </div>
-          <label className="component-filter">
-            <Search size={14} />
-            <input
-              aria-label="Filter components"
-              placeholder="Filter components"
-              value={filter}
-              onChange={(e) => setFilter(e.target.value)}
-            />
-          </label>
-          <div className="component-list">
-            {list.map((c) => {
-              const Icon = componentIcons[c.kind];
-              return (
-                <button
-                  className={`component-list-item ${props.selectedId === c.id ? "selected" : ""}`}
-                  key={c.id}
-                  onClick={() => {
-                    props.onSelect(c.id);
-                    props.onCloseMobile();
-                  }}
-                  title={c.description}
-                >
-                  <Icon size={15} style={{ color: kindMeta[c.kind].color }} />
-                  <span>{c.name}</span>
-                  <ChevronRight size={12} />
-                </button>
-              );
-            })}
-            {list.length === 0 && (
-              <p className="no-components">No components found.</p>
-            )}
-          </div>
-        </div>
+        {props.children}
         <div className="sidebar-bottom">
           <button className="help-link" onClick={props.onHelp}>
             <CircleHelp size={16} />
@@ -184,7 +203,7 @@ export function Sidebar(props: Props) {
           <div className="sidebar-footer">
             <span>
               <GitBranch size={13} />
-              {project.branch}
+              {props.branch}
             </span>
             <button
               className="icon-button"

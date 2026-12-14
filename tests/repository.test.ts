@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { repositoryName, resolveImports, loadRepository, ImportError } from "../src/lib/repository";
-import { architecture, repositoryAtlas, repositoryGraph } from "../src/lib/repository-graph";
+import { importPath, neighborhood, architecture, repositoryAtlas, repositoryGraph } from "../src/lib/repository-graph";
 import { layoutAtlas } from "../src/lib/atlas-layout";
 
 test("repository graphs preserve import direction and separate real folder hubs", () => {
@@ -60,4 +60,31 @@ test("resolves relative imports, re-exports, aliases and CommonJS to real files"
 test("handles a missing or private GitHub repository", async (t) => {
   t.mock.method(globalThis, "fetch", async () => new Response(null, { status: 404 }));
   await assert.rejects(loadRepository("github.com/x/y"), /public/);
+});
+
+test("entry suggestions favor source over test importers and traces stop at cycles", () => {
+  const files = [
+    {path:"test/browser.ts",source:"",imports:["source/index.ts","source/core.ts"]},
+    {path:"source/index.ts",source:"",imports:["source/core.ts"]},
+    {path:"source/core.ts",source:"",imports:["source/index.ts"]},
+  ];
+  const graph=repositoryGraph(files);
+  assert.equal(graph.start,files[1]);
+  assert.deepEqual(importPath(graph,graph.start),[files[1],files[2]]);
+  const map=neighborhood(graph,graph.start);
+  assert.equal(map.ids.length,3);
+  assert.equal(map.edges.length,3);
+  assert.ok(map.edges.some(e=>e.source==="file:test/browser.ts" && e.target==="file:source/index.ts"));
+  assert.ok(map.edges.some(e=>e.target==="file:source/core.ts" && e.source==="file:source/index.ts"));
+});
+
+test("focused maps bound their nodes while preserving access to all importers",()=>{
+  const target={path:"core.ts",source:"",imports:[]};
+  const files=Array.from({length:50},(_,i)=>({path:i+".ts",source:"",imports:[target.path]}));
+  const graph=repositoryGraph([...files,target]);
+  const map=neighborhood(graph,target,2);
+  assert.equal(map.total,51);
+  assert.equal(map.ids.length,3);
+  assert.equal(graph.incoming.get(target.path)?.length,50);
+  assert.deepEqual(importPath(graph,target),[target]);
 });
