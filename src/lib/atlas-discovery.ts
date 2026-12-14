@@ -8,7 +8,7 @@ export function describeAtlasNode(node: AtlasPoint) {
 }
 
 export function atlasNodeLabel(node: AtlasPoint) {
-  if (!node.file) return node.name;
+  if (node.kind !== "file") return node.name;
   const parts = node.name.split("/");
   const name = parts.at(-1)!;
   return /^(route|page|layout|index|loading|error)\.(ts|tsx)$/.test(name) ? parts.slice(-2).join("/") : name;

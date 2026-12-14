@@ -208,7 +208,8 @@ export function AtlasNetwork({ ref, ...props }: Props) {
         glow.addColorStop(0.8, `${node.color}0d`);
         glow.addColorStop(1, `${node.color}00`);
         ctx.save();
-        ctx.globalAlpha = (0.015 + motion.focus * 0.095 + emphasis * 0.07) * (0.75 + depth * 0.25);
+        const density = Math.min(1, 68 / projected.length);
+        ctx.globalAlpha = ((0.015 + motion.focus * 0.095) * density + emphasis * 0.07) * (0.75 + depth * 0.25);
         ctx.fillStyle = glow;
         ctx.beginPath();
         ctx.arc(p.x, p.y, glowRadius, 0, Math.PI * 2);
@@ -411,7 +412,7 @@ export function AtlasNetwork({ ref, ...props }: Props) {
           if (["+", "=", "-"].includes(event.key)) moveCamera(zoomNetwork(target, event.key === "-" ? 1 / 1.2 : 1.2), 260);
           else if (event.key.startsWith("Arrow")) moveCamera(target, 340);
         }}
-      >Connected modules, components, and source files in the example codebase.</canvas>
+      >Connected modules and source files.</canvas>
       <div className="network-node-browser" aria-label="Browse network nodes">
         {layout.filter((node) => props.showFiles !== false || node.kind !== "file" || props.activeIds?.has(node.id)).map((node) => (
           <button key={node.id} aria-pressed={props.selectedId === node.id} onClick={() => props.onSelect(node)}>{node.name}</button>

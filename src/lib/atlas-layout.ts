@@ -28,8 +28,16 @@ const regions: Record<string, [number, number]> = {
 /** Compact satellite clusters in each hub's tangent plane, distributed around a 3D globe. */
 export function layoutAtlas(model: AtlasModel) {
   const counts = new Map<string, number>();
+  const hubs = model.nodes.filter(node => node.kind === "module");
+  const sizes = new Map<string, number>();
+  for (const node of model.nodes) sizes.set(node.moduleId, (sizes.get(node.moduleId) ?? 0) + 1);
+  const locations = new Map(hubs.map((hub, index) => {
+    // Distribute arbitrary repository folders over the sphere on a golden spiral.
+    const latitude = Math.asin(1 - (2 * index + 1) / hubs.length) * 180 / Math.PI;
+    return [hub.id, regions[hub.id] ?? [latitude, index * 137.508 - 24]];
+  }));
   return model.nodes.map((node): AtlasPoint => {
-    const [lat, lng] = regions[node.moduleId] ?? [0, 0];
+    const [lat, lng] = locations.get(node.moduleId) ?? [0, 0];
     const center = globePosition(lat, lng, 216);
     if (node.kind === "module") {
       const [x, y, z] = center;
@@ -38,7 +46,8 @@ export function layoutAtlas(model: AtlasModel) {
     const index = counts.get(node.moduleId) ?? 0;
     counts.set(node.moduleId, index + 1);
     const angle = index * 2.3999632297;
-    const spread = 28 + Math.sqrt(index) * 11;
+    const spread = regions[node.moduleId] ? 28 + Math.sqrt(index) * 11
+      : 24 + Math.sqrt((index + 1) / Math.max(sizes.get(node.moduleId)!, 8)) * Math.min(290, 390 / Math.sqrt(hubs.length));
     const latitude = lat * Math.PI / 180;
     const longitude = lng * Math.PI / 180;
     const east = [Math.cos(longitude), 0, -Math.sin(longitude)];

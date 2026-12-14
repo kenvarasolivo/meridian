@@ -49,7 +49,7 @@ const faqs = [
   {
     question: "Can I connect my own repository?",
     answer:
-      "Paste a public GitHub repository URL to browse files and trace local JavaScript and TypeScript imports. No API key is needed. The Atlas and guided workflows use the Acme Commerce demo.",
+      "Paste a public GitHub repository URL to explore its 3D Atlas, browse files and trace local JavaScript and TypeScript imports on the architecture map. No API key is needed. Guided workflows use the Acme Commerce demo.",
   },
   {
     question: "Does the Dependencies view predict what will break?",

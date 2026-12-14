@@ -1,6 +1,38 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { repositoryName, resolveImports, loadRepository, ImportError } from "../src/lib/repository";
+import { architecture, repositoryAtlas, repositoryGraph } from "../src/lib/repository-graph";
+import { layoutAtlas } from "../src/lib/atlas-layout";
+
+test("repository graphs preserve import direction and separate real folder hubs", () => {
+  const files = [
+    { path: "src/ui/page.ts", source: "", imports: ["src/lib/a.ts", "src/lib/b.ts"] },
+    { path: "src/lib/a.ts", source: "", imports: ["src/lib/b.ts"] },
+    { path: "src/lib/b.ts", source: "", imports: [] },
+  ];
+  const graph = repositoryGraph(files);
+  const model = repositoryAtlas(graph, null);
+  const hubs = layoutAtlas(model).filter(node => node.kind === "module");
+  assert.equal(hubs.length, 2);
+  assert.notEqual(hubs[0].x, hubs[1].x);
+  assert.equal(model.links.filter(link => link.kind === "import").length, 3);
+  assert.deepEqual(architecture(graph, null, files[0]).edges, [
+    { source: "src/ui/", target: "src/lib/", count: 2 },
+  ]);
+  assert.deepEqual(architecture(graph, "src/lib/", files[1]).edges, [
+    { source: "file:src/lib/a.ts", target: "file:src/lib/b.ts", count: 1 },
+  ]);
+});
+
+test("large flat projects retain the selected file without inventing imports", () => {
+  const files = Array.from({length: 500}, (_, i) => ({ path: i + ".md", source: "", imports: [] }));
+  const graph = repositoryGraph(files);
+  const atlas = repositoryAtlas(graph, files[499]);
+  assert.ok(atlas.nodes.some(node => node.name === "499.md"));
+  const map = architecture(graph, null, files[499]);
+  assert.ok(map.ids.includes("file:499.md"));
+  assert.equal(map.edges.length, 0);
+});
 
 test("normalizes pasted GitHub links and rejects other hosts and subpaths", () => {
   for (const url of ["https://github.com/x/y.git", " github.com/x/y/ ", "https://github.com/x/y?tab=readme#start"]) {

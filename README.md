@@ -75,7 +75,9 @@ The Dependencies view is a simulation over the example dependency model. It iden
 
 Acme Commerce is a fictional Next.js storefront using Auth.js, Prisma/PostgreSQL, Stripe, Inngest, and Resend. All source files are illustrative strings, never executed. The example has seven top-level components and five domain entities. Every drill-down displays at most four components. No analysis of the local workspace occurs.
 
-The 3D Atlas, domain diagram and guided workflows use the fictional demo data. Imported projects have a separate file and dependency browser at `/repository`.
+Imported projects open in **3D Atlas**. Folder hubs group top-level directories and immediate subdirectories of src. Select a hub to filter the file list. Select a file to highlight connections and choose **Open source** to inspect it. **Architecture** aggregates directed imports between folders. Select a folder to see imports within it. In a single group, the map opens directly at file level.
+
+The Atlas prioritizes the 450 most connected files, and Architecture shows up to 36 nodes per level plus the selected file or group. Use the sidebar to reach any indexed file. These views map file structure and detected imports. Domain diagrams and guided workflows remain specific to the fictional demo.
 
 ## Visual design
 
